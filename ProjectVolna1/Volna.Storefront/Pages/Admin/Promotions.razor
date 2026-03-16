@@ -1,0 +1,68 @@
+﻿@page "/admin/promotions"
+@attribute [Authorize(Roles = "Admin,SuperAdmin")]
+@inject VolnaApiClient Api
+
+<div class="card-surface">
+    <h1>Manage Promotions</h1>
+
+    <div class="row g-2">
+        <div class="col-md-3"><input class="form-control" placeholder="Title" @bind="title" /></div>
+        <div class="col-md-3"><input class="form-control" placeholder="Description" @bind="description" /></div>
+        <div class="col-md-2"><input type="date" class="form-control" @bind="start" /></div>
+        <div class="col-md-2"><input type="date" class="form-control" @bind="end" /></div>
+        <div class="col-md-2"><InputFile OnChange="UploadImageAsync" class="form-control" /></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100" @onclick="AddAsync">Add</button></div>
+    </div>
+
+    <table class="table mt-3">
+        <thead><tr><th>Title</th><th>Period</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var p in promotions.Items)
+            {
+                <tr>
+                    <td>@p.Title</td>
+                    <td>@p.StartDate.ToShortDateString() - @p.EndDate.ToShortDateString()</td>
+                    <td><button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteAsync(p.Id)">Delete</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p>@message</p>
+</div>
+
+@code {
+    private PagedResult<PromotionDto> promotions = new();
+    private string title = string.Empty;
+    private string description = string.Empty;
+    private DateTime start = DateTime.UtcNow.Date;
+    private DateTime end = DateTime.UtcNow.Date.AddDays(7);
+    private string? bannerImage;
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task UploadImageAsync(InputFileChangeEventArgs e)
+    {
+        bannerImage = await Api.UploadImageAsync(e.File);
+        message = string.IsNullOrWhiteSpace(bannerImage) ? "Image upload failed" : "Image uploaded";
+    }
+
+    private async Task LoadAsync() => promotions = await Api.GetPromotionsAsync();
+
+    private async Task AddAsync()
+    {
+        var result = await Api.CreatePromotionAsync(title, description, start, end, bannerImage);
+        message = result?.Description.FirstOrDefault() ?? string.Empty;
+        title = string.Empty;
+        description = string.Empty;
+        bannerImage = null;
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await Api.DeletePromotionAsync(id);
+        await LoadAsync();
+    }
+}

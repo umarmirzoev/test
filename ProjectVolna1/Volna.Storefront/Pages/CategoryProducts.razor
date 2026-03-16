@@ -1,0 +1,67 @@
+﻿@page "/category/{CategoryId:int}"
+@inject VolnaApiClient Api
+
+<PageTitle>Category</PageTitle>
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">CATEGORY // @CategoryId</p>
+            <h1>Category Products</h1>
+        </div>
+        <p class="volna-subtle">SHOWING @products.Items.Count OF @products.TotalCount</p>
+    </div>
+
+    <div class="filters volna-form">
+        <input placeholder="Search in category" @bind="filter.Search" />
+        <select @bind="filter.SortBy" @bind:after="LoadAsync">
+            <option value="popular">Popular</option>
+            <option value="newest">Newest</option>
+            <option value="price-asc">Price low-high</option>
+            <option value="price-desc">Price high-low</option>
+        </select>
+        <button class="volna-btn" @onclick="LoadAsync">Apply</button>
+    </div>
+
+    <div class="products-grid mt-3">
+        @foreach (var p in products.Items)
+        {
+            <a href="/product/@p.Id" class="volna-card">
+                <img src="@Img(p.ImageUrl)" alt="@p.Name" />
+                <div class="volna-card-body">
+                    <span class="volna-tag">MODEL: VLN-@p.Id</span>
+                    <h3 class="volna-title">@p.Name</h3>
+                    <div class="volna-meta">
+                        <div class="volna-price">@p.Price.ToString("0.##") сом</div>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter] public int CategoryId { get; set; }
+    private PagedResult<ProductDto> products = new();
+    private ProductFilterRequest filter = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        filter.CategoryId = CategoryId;
+        filter.PageSize = 24;
+        filter.SortBy = string.IsNullOrWhiteSpace(filter.SortBy) ? "popular" : filter.SortBy;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        products = await Api.GetProductsAsync(filter);
+    }
+
+    private static string Img(string? imageUrl)
+    {
+        return string.IsNullOrWhiteSpace(imageUrl)
+            ? "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
+            : imageUrl;
+    }
+}

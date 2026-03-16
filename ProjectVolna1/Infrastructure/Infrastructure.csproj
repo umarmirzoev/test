@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volna.Domain\Volna.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.10">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.10" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Interfaces\*.cs" />
+    <Compile Remove="Service\*.cs" />
+    <Compile Remove="Class1.cs" />
+
+    <Compile Include="Interfaces\IUserService.cs" />
+    <Compile Include="Interfaces\ICategoryService.cs" />
+    <Compile Include="Interfaces\IProductService.cs" />
+    <Compile Include="Interfaces\IBrandService.cs" />
+    <Compile Include="Interfaces\IBannerService.cs" />
+    <Compile Include="Interfaces\IPromotionService.cs" />
+    <Compile Include="Interfaces\IShippingService.cs" />
+    <Compile Include="Interfaces\ICartService.cs" />
+    <Compile Include="Interfaces\IWashlistService.cs" />
+    <Compile Include="Interfaces\IOrderService.cs" />
+    <Compile Include="Interfaces\IAddresService.cs" />
+    <Compile Include="Interfaces\IStorefrontService.cs" />
+    <Compile Include="Interfaces\IJwtTokenService.cs" />
+
+    <Compile Include="Service\UserService.cs" />
+    <Compile Include="Service\CategoryService.cs" />
+    <Compile Include="Service\ProductService.cs" />
+    <Compile Include="Service\BrandService.cs" />
+    <Compile Include="Service\BannerService.cs" />
+    <Compile Include="Service\PromotionService.cs" />
+    <Compile Include="Service\ShippingService.cs" />
+    <Compile Include="Service\CartService.cs" />
+    <Compile Include="Service\WashlistService.cs" />
+    <Compile Include="Service\OrderService.cs" />
+    <Compile Include="Service\AddressService.cs" />
+    <Compile Include="Service\StorefrontService.cs" />
+    <Compile Include="Service\JwtTokenService.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

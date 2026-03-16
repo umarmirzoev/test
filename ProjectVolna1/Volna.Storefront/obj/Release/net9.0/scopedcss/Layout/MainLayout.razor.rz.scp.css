@@ -1,0 +1,56 @@
+.page-link[b-f9nj9z6yv1] {
+    color: #d8e4ff;
+    text-decoration: none;
+}
+
+.shell[b-f9nj9z6yv1] {
+    min-height: 100vh;
+    background: radial-gradient(circle at top right, #1d4ed8 0%, #0b1220 40%, #070d19 100%);
+    color: #ecf2ff;
+}
+
+.topbar[b-f9nj9z6yv1] {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(6px);
+    background: rgba(4, 12, 24, 0.82);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.topbar-inner[b-f9nj9z6yv1] {
+    min-height: 72px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.brand[b-f9nj9z6yv1] {
+    font-size: 1.2rem;
+    letter-spacing: 0.08rem;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.main-content[b-f9nj9z6yv1] {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+.card-surface[b-f9nj9z6yv1] {
+    background: rgba(255,255,255,0.95);
+    color: #0f172a;
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 900px) {
+    .topbar-inner[b-f9nj9z6yv1] {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.7rem 0;
+    }
+}

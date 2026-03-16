@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.10" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Infrastructure\Data\ApplicationDbContext.cs" Link="Source\ApplicationDbContext.cs" />
+    <Compile Include="..\Infrastructure\Responses\PackageQuery.cs" Link="Source\PackageQuery.cs" />
+    <Compile Include="..\Infrastructure\Responses\PackageResultDto.cs" Link="Source\PackageResultDto.cs" />
+    <Compile Include="..\Infrastructure\Responses\Response.cs" Link="Source\Response.cs" />
+    <Compile Include="..\Infrastructure\Interfaces\IBannerService.cs" Link="Source\Interfaces\IBannerService.cs" />
+    <Compile Include="..\Infrastructure\Interfaces\IBrandService.cs" Link="Source\Interfaces\IBrandService.cs" />
+    <Compile Include="..\Infrastructure\Interfaces\ICategoryService.cs" Link="Source\Interfaces\ICategoryService.cs" />
+    <Compile Include="..\Infrastructure\Service\BannerService.cs" Link="Source\BannerService.cs" />
+    <Compile Include="..\Infrastructure\Service\BrandService.cs" Link="Source\BrandService.cs" />
+    <Compile Include="..\Infrastructure\Service\CategoryService.cs" Link="Source\CategoryService.cs" />
+    <Compile Include="..\Volna.Domain\Models\*.cs" Link="Source\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\Volna.Domain\DTOs\CategoryDto\*.cs" Link="Source\DTOs\Category\%(Filename)%(Extension)" />
+    <Compile Include="..\Volna.Domain\DTOs\BrandDTO\*.cs" Link="Source\DTOs\Brand\%(Filename)%(Extension)" />
+    <Compile Include="..\Volna.Domain\DTOs\Banner\*.cs" Link="Source\DTOs\Banner\%(Filename)%(Extension)" />
+    <Compile Include="..\Volna.Domain\Filtres\BannerFiltres.cs" Link="Source\Filtres\BannerFiltres.cs" />
+  </ItemGroup>
+
+</Project>

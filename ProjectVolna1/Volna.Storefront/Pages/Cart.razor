@@ -1,0 +1,71 @@
+﻿@page "/cart"
+@inject VolnaApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>Cart</PageTitle>
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">INDEX // 06</p>
+            <h1>CART CORE</h1>
+        </div>
+        <p class="volna-subtle">ITEMS: @(cart?.Items.Count ?? 0)</p>
+    </div>
+
+    @if (cart is null || cart.Items.Count == 0)
+    {
+        <p class="volna-subtle">Cart is empty.</p>
+    }
+    else
+    {
+        <table class="volna-table">
+            <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var i in cart.Items)
+                {
+                    <tr>
+                        <td>@i.ProductName</td>
+                        <td>@i.Quantity</td>
+                        <td>@((i.Price * i.Quantity).ToString("0.##")) сом</td>
+                        <td><button class="volna-danger-btn" @onclick="() => RemoveAsync(i.Id)">Remove</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+            <h4>Total: @Total.ToString("0.##") сом.</h4>
+            <a class="volna-btn" href="/checkout">Proceed to checkout</a>
+        </div>
+    }
+</section>
+
+@code {
+    private CartDto? cart;
+
+    private decimal Total => cart?.Items.Sum(x => x.Price * x.Quantity) ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var userId = await Api.GetCurrentUserIdAsync();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        cart = await Api.GetUserCartAsync(userId);
+    }
+
+    private async Task RemoveAsync(int cartItemId)
+    {
+        await Api.RemoveCartItemAsync(cartItemId);
+        await LoadAsync();
+    }
+}

@@ -1,0 +1,17 @@
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\bin\Release\net9.0\Infrastructure.deps.json
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\bin\Release\net9.0\Infrastructure.runtimeconfig.json
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\bin\Release\net9.0\Infrastructure.dll
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\bin\Release\net9.0\Infrastructure.pdb
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\bin\Release\net9.0\Volna.Domain.dll
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\bin\Release\net9.0\Volna.Domain.pdb
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\Infrastructure.csproj.AssemblyReference.cache
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\Infrastructure.AssemblyInfoInputs.cache
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\Infrastructure.AssemblyInfo.cs
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\Infrastr.15EFFBFE.Up2Date
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\Infrastructure.dll
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\refint\Infrastructure.dll
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\Infrastructure.pdb
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\Infrastructure.genruntimeconfig.cache
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Infrastructure\obj\Release\net9.0\ref\Infrastructure.dll

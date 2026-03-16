@@ -1,0 +1,79 @@
+﻿@page "/admin"
+@attribute [Authorize(Roles = "Admin,SuperAdmin")]
+@inject VolnaApiClient Api
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">ADMIN // CONTROL CORE</p>
+            <h1>Admin Panel</h1>
+        </div>
+        <p class="volna-subtle">Store snapshot</p>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-3"><div class="volna-shell"><h4>@productsCount</h4><p class="mb-0 volna-subtle">Products</p></div></div>
+        <div class="col-md-3"><div class="volna-shell"><h4>@categoriesCount</h4><p class="mb-0 volna-subtle">Categories</p></div></div>
+        <div class="col-md-3"><div class="volna-shell"><h4>@brandsCount</h4><p class="mb-0 volna-subtle">Brands</p></div></div>
+        <div class="col-md-3"><div class="volna-shell"><h4>@ordersCount</h4><p class="mb-0 volna-subtle">Orders</p></div></div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap mt-3">
+        <a class="volna-btn" href="/admin/categories">Categories</a>
+        <a class="volna-btn" href="/admin/brands">Brands</a>
+        <a class="volna-btn" href="/admin/products">Products</a>
+        <a class="volna-btn" href="/admin/banners">Banners</a>
+        <a class="volna-btn" href="/admin/promotions">Promotions</a>
+        <a class="volna-btn" href="/admin/orders">Orders</a>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-6">
+            <div class="volna-shell">
+                <h4>Recent Products</h4>
+                <ul class="volna-list mt-2">
+                    @foreach (var p in recentProducts)
+                    {
+                        <li><span>@p.Name</span><strong>@p.Price.ToString("0.##") сом</strong></li>
+                    }
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="volna-shell">
+                <h4>Recent Orders</h4>
+                <ul class="volna-list mt-2">
+                    @foreach (var o in recentOrders)
+                    {
+                        <li><span>#@o.Id @o.UserName</span><strong>@o.Status</strong></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private int productsCount;
+    private int categoriesCount;
+    private int brandsCount;
+    private int ordersCount;
+    private List<ProductDto> recentProducts = new();
+    private List<OrderDto> recentOrders = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var products = await Api.GetProductsAsync(new ProductFilterRequest { PageSize = 8, SortBy = "newest" });
+        var categories = await Api.GetCategoriesAsync();
+        var brands = await Api.GetBrandsAsync();
+        var orders = await Api.GetAllOrdersAsync();
+
+        productsCount = products.TotalCount;
+        categoriesCount = categories.TotalCount;
+        brandsCount = brands.TotalCount;
+        ordersCount = orders.TotalCount;
+
+        recentProducts = products.Items.Take(5).ToList();
+        recentOrders = orders.Items.Take(5).ToList();
+    }
+}

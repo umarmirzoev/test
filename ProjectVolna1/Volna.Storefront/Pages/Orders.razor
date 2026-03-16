@@ -1,0 +1,69 @@
+@page "/orders"
+@attribute [Authorize]
+@inject VolnaApiClient Api
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">ACCOUNT // ORDERS</p>
+            <h1>My Orders</h1>
+        </div>
+        <p class="volna-subtle">TOTAL: @orders.TotalCount</p>
+    </div>
+
+    @if (orders.Items.Count == 0)
+    {
+        <p class="volna-subtle">No orders yet. Add products to cart and checkout.</p>
+    }
+    else
+    {
+        @foreach (var o in orders.Items)
+        {
+            <article class="volna-shell mb-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                    <div>
+                        <h4 class="mb-1">Order #@o.Id</h4>
+                        <p class="mb-1 volna-subtle">@o.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</p>
+                        <p class="mb-0">Address: @o.DeliveryAddress</p>
+                    </div>
+                    <div class="text-end">
+                        <div><span class="volna-badge">@o.Status</span></div>
+                        <strong>@o.TotalPrice.ToString("0.##") сом</strong>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(o.CustomerComment))
+                {
+                    <p class="mt-2 mb-2 volna-subtle">Comment: @o.CustomerComment</p>
+                }
+
+                <table class="volna-table">
+                    <thead>
+                        <tr><th>Product</th><th>Qty</th><th>Price</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in o.Items)
+                        {
+                            <tr>
+                                <td>@i.ProductName</td>
+                                <td>@i.Quantity</td>
+                                <td>@i.Price.ToString("0.##") сом</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </article>
+        }
+    }
+</section>
+
+@code {
+    private PagedResult<OrderDto> orders = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var userId = await Api.GetCurrentUserIdAsync();
+        if (!string.IsNullOrWhiteSpace(userId))
+            orders = await Api.GetMyOrdersAsync(userId);
+    }
+}

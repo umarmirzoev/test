@@ -1,0 +1,40 @@
+@inject JwtAuthStateProvider AuthProvider
+@inject NavigationManager Nav
+
+<div class="nav-shell">
+    <NavLink href="/" Match="NavLinkMatch.All">Home</NavLink>
+    <NavLink href="/catalog">Catalog</NavLink>
+    <NavLink href="/cart">Cart</NavLink>
+    <NavLink href="/favorites">Favorites</NavLink>
+    <NavLink href="/delivery">Delivery</NavLink>
+    <NavLink href="/installment">Installment</NavLink>
+    <NavLink href="/about-company">About</NavLink>
+    <NavLink href="/faq">FAQ</NavLink>
+    <NavLink href="/corporate-sales">B2B</NavLink>
+    <NavLink href="/trade-in">Trade-In</NavLink>
+    <NavLink href="/store-locations">Stores</NavLink>
+    <NavLink href="/contact">Contact</NavLink>
+
+    <AuthorizeView>
+        <Authorized>
+            <NavLink href="/orders">Orders</NavLink>
+            <NavLink href="/addresses">Addresses</NavLink>
+            <NavLink href="/profile">Profile</NavLink>
+            <NavLink href="/admin">Admin</NavLink>
+            <div class="auth-tools">
+                <button @onclick="LogoutAsync">Logout</button>
+            </div>
+        </Authorized>
+        <NotAuthorized>
+            <NavLink href="/login">Login</NavLink>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>
+
+@code {
+    private async Task LogoutAsync()
+    {
+        await AuthProvider.LogoutAsync();
+        Nav.NavigateTo("/");
+    }
+}

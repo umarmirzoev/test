@@ -1,0 +1,122 @@
+﻿@page "/admin/products"
+@attribute [Authorize(Roles = "Admin,SuperAdmin")]
+@inject VolnaApiClient Api
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">ADMIN // PRODUCT MATRIX</p>
+            <h1>Manage Products</h1>
+        </div>
+        <p class="volna-subtle">TOTAL: @products.TotalCount</p>
+    </div>
+
+    <div class="row g-2 volna-form">
+        <div class="col-md-3"><input placeholder="Name" @bind="form.Name" /></div>
+        <div class="col-md-3"><input placeholder="Price" type="number" @bind="form.Price" /></div>
+        <div class="col-md-3"><select @bind="form.CategoryId">@foreach (var c in categories.Items){<option value="@c.Id">@c.Name</option>}</select></div>
+        <div class="col-md-3"><select @bind="form.BrandId">@foreach (var b in brands.Items){<option value="@b.Id">@b.Name</option>}</select></div>
+        <div class="col-md-6"><input placeholder="Image URL" @bind="form.ImageUrl" /></div>
+        <div class="col-md-4"><InputFile OnChange="UploadImageAsync" class="form-control" /></div>
+        <div class="col-md-2"><button class="volna-btn w-100" @onclick="CreateAsync">Create</button></div>
+    </div>
+
+    <p class="mt-2 volna-subtle">@message</p>
+
+    <table class="volna-table">
+        <thead><tr><th>Name</th><th>Price</th><th>Category</th><th>Brand</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var p in products.Items)
+            {
+                <tr>
+                    <td>@p.Name</td><td>@p.Price</td><td>@p.CategoryName</td><td>@p.BrandName</td>
+                    <td><button class="volna-danger-btn" @onclick="() => DeleteAsync(p.Id)">Delete</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+@code {
+    private ProductAdminForm form = new();
+    private PagedResult<ProductDto> products = new();
+    private PagedResult<CategoryDto> categories = new();
+    private PagedResult<BrandDto> brands = new();
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = await Api.GetCategoriesAsync();
+        brands = await Api.GetBrandsAsync();
+        form.CategoryId = categories.Items.FirstOrDefault()?.Id ?? 0;
+        form.BrandId = brands.Items.FirstOrDefault()?.Id ?? 0;
+        await LoadProductsAsync();
+    }
+
+    private async Task UploadImageAsync(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        var url = await Api.UploadImageAsync(file);
+        if (!string.IsNullOrWhiteSpace(url))
+        {
+            form.ImageUrl = url;
+            message = "Image uploaded";
+        }
+        else
+        {
+            message = "Image upload failed";
+        }
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        products = await Api.GetProductsAsync(new ProductFilterRequest { PageSize = 100, SortBy = "newest" });
+    }
+
+    private async Task CreateAsync()
+    {
+        var payload = new
+        {
+            name = form.Name,
+            description = form.Description,
+            price = form.Price,
+            oldPrice = form.OldPrice,
+            discountPercent = form.DiscountPercent,
+            imageUrl = form.ImageUrl,
+            isInstallmentAvailable = form.IsInstallmentAvailable,
+            installmentMonths = form.InstallmentMonths,
+            stockQuantity = form.StockQuantity,
+            isPopular = form.IsPopular,
+            categoryId = form.CategoryId,
+            subCategoryId = 0,
+            brandId = form.BrandId
+        };
+
+        var result = await Api.CreateProductAsync(payload);
+        message = result?.Description.FirstOrDefault() ?? string.Empty;
+        await LoadProductsAsync();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        var result = await Api.DeleteProductAsync(id);
+        message = result?.Description.FirstOrDefault() ?? string.Empty;
+        await LoadProductsAsync();
+    }
+
+    private class ProductAdminForm
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public decimal Price { get; set; }
+        public decimal? OldPrice { get; set; }
+        public int? DiscountPercent { get; set; }
+        public string ImageUrl { get; set; } = string.Empty;
+        public bool IsInstallmentAvailable { get; set; }
+        public int? InstallmentMonths { get; set; }
+        public int StockQuantity { get; set; } = 10;
+        public bool IsPopular { get; set; }
+        public int CategoryId { get; set; }
+        public int BrandId { get; set; }
+    }
+}

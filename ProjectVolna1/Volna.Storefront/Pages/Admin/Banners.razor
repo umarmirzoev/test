@@ -1,0 +1,79 @@
+﻿@page "/admin/banners"
+@attribute [Authorize(Roles = "Admin,SuperAdmin")]
+@inject VolnaApiClient Api
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">ADMIN // BANNER STREAM</p>
+            <h1>Manage Banners</h1>
+        </div>
+        <p class="volna-subtle">TOTAL: @banners.TotalCount</p>
+    </div>
+
+    <div class="row g-2 volna-form">
+        <div class="col-md-3"><input placeholder="Title" @bind="title" /></div>
+        <div class="col-md-4"><input placeholder="Image URL" @bind="imageUrl" /></div>
+        <div class="col-md-3"><InputFile OnChange="UploadImageAsync" class="form-control" /></div>
+        <div class="col-md-2"><input placeholder="Link" @bind="link" /></div>
+        <div class="col-md-2"><button class="volna-btn w-100" @onclick="AddAsync">Add</button></div>
+    </div>
+
+    <table class="volna-table">
+        <thead><tr><th>Title</th><th>Image</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var b in banners.Items)
+            {
+                <tr>
+                    <td>@b.Title</td>
+                    <td><a href="@b.ImageUrl" target="_blank">open</a></td>
+                    <td><button class="volna-danger-btn" @onclick="() => DeleteAsync(b.Id)">Delete</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p class="mt-2 volna-subtle">@message</p>
+</section>
+
+@code {
+    private PagedResult<BannerDto> banners = new();
+    private string title = string.Empty;
+    private string imageUrl = string.Empty;
+    private string link = string.Empty;
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task UploadImageAsync(InputFileChangeEventArgs e)
+    {
+        var url = await Api.UploadImageAsync(e.File);
+        if (!string.IsNullOrWhiteSpace(url))
+        {
+            imageUrl = url;
+            message = "Image uploaded";
+        }
+        else
+        {
+            message = "Image upload failed";
+        }
+    }
+
+    private async Task LoadAsync() => banners = await Api.GetBannersAsync();
+
+    private async Task AddAsync()
+    {
+        var result = await Api.CreateBannerAsync(title, imageUrl, link);
+        message = result?.Description.FirstOrDefault() ?? string.Empty;
+        title = string.Empty;
+        imageUrl = string.Empty;
+        link = string.Empty;
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await Api.DeleteBannerAsync(id);
+        await LoadAsync();
+    }
+}

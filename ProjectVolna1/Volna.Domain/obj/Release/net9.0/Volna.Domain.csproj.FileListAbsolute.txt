@@ -1,0 +1,12 @@
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\bin\Release\net9.0\Volna.Domain.deps.json
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\bin\Release\net9.0\Volna.Domain.dll
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\bin\Release\net9.0\Volna.Domain.pdb
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\obj\Release\net9.0\Volna.Domain.csproj.AssemblyReference.cache
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\obj\Release\net9.0\Volna.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\obj\Release\net9.0\Volna.Domain.AssemblyInfoInputs.cache
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\obj\Release\net9.0\Volna.Domain.AssemblyInfo.cs
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\obj\Release\net9.0\Volna.Domain.csproj.CoreCompileInputs.cache
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\obj\Release\net9.0\Volna.Domain.dll
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\obj\Release\net9.0\refint\Volna.Domain.dll
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\obj\Release\net9.0\Volna.Domain.pdb
+C:\Users\HP\Downloads\38833FF26BA1D.UnigramPreview_g9c9v27vpyspw!App\ProjectVolna1\ProjectVolna1\Volna.Domain\obj\Release\net9.0\ref\Volna.Domain.dll

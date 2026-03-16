@@ -1,0 +1,286 @@
+﻿@page "/"
+@inject VolnaApiClient Api
+
+<PageTitle>Volna Electro | Home</PageTitle>
+
+@if (isLoading)
+{
+    <div class="home-loading">Loading home content...</div>
+}
+else if (!string.IsNullOrWhiteSpace(loadError))
+{
+    <section class="volna-shell">
+        <h1>Home</h1>
+        <p class="volna-subtle">@loadError</p>
+        <p class="volna-subtle mb-0">Try refresh in 5-10 seconds or restart backend API.</p>
+    </section>
+}
+else
+{
+    <section class="home-hero">
+        <div class="home-hero-left">
+            <p class="home-hero-kicker">NEXT-GEN ELECTRONICS // V.10</p>
+            <h1 class="home-hero-title">THE FLOW OF TOMORROW</h1>
+            <p class="home-hero-text">
+                Premium electronics and appliances engineered for Tajikistan lifestyle.
+                Fast delivery, installment options and curated household technology.
+            </p>
+
+            <div class="home-hero-actions">
+                <a class="home-btn-primary" href="/catalog">INITIALIZE CATALOG -></a>
+                <a class="home-btn-ghost" href="/installment">INSTALLMENT INFO</a>
+            </div>
+
+            <div class="home-chip-row">
+                @foreach (var category in home.Categories.Take(6))
+                {
+                    <a class="home-chip" href="/category/@category.Id">@category.Name</a>
+                }
+            </div>
+        </div>
+
+        <div class="home-hero-right">
+            <div class="home-hero-image" style="background-image:url('@HeroImage')"></div>
+            <div class="home-panel">
+                <div class="home-orbit"></div>
+                <div class="home-dot"></div>
+            </div>
+
+            <div class="home-stat home-stat-left">
+                <span>CENTRIFUGE DRIVE</span>
+                <strong>1600 RPM</strong>
+                <small>AQUA-DYNAMIC</small>
+            </div>
+
+            <div class="home-stat home-stat-right">
+                <span>CRYONIC CORE</span>
+                <strong>-24C</strong>
+                <small>ZERO-FROST MATRIX</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-lineup">
+        <div class="home-lineup-head">
+            <div>
+                <p class="home-hero-kicker">INDEX // 01</p>
+                <h2>CURRENT LINEUP</h2>
+            </div>
+            <p class="home-lineup-meta">SHOWING @ShowCount OF @TotalCount UNITS</p>
+        </div>
+
+        <div class="home-lineup-grid">
+            @foreach (var product in LineupProducts)
+            {
+                <article class="home-lineup-card" style="background-image:url('@ImageOrFallback(product.ImageUrl)')">
+                    <div class="home-lineup-overlay">
+                        <p class="home-lineup-model">MODEL: @ModelCode(product.Id)</p>
+                        <h3>@product.Name</h3>
+                        <p class="home-lineup-spec">PRICE: @product.Price.ToString("0.##") сом</p>
+                        <a href="/product/@product.Id">VIEW SPECS -></a>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="home-promos">
+        <div class="home-lineup-head">
+            <div>
+                <p class="home-hero-kicker">INDEX // 02</p>
+                <h2>PROMOTIONS & DEALS</h2>
+            </div>
+            <a class="home-lineup-meta" href="/catalog">OPEN CATALOG</a>
+        </div>
+
+        <div class="home-promos-grid">
+            @foreach (var promo in home.Promotions.Take(4))
+            {
+                <article class="home-promo-card" style="background-image:url('@ImageOrFallback(promo.BannerImage)')">
+                    <div class="home-promo-overlay">
+                        <h3>@promo.Title</h3>
+                        <p>@promo.Description</p>
+                        <small>@promo.StartDate.ToString("dd MMM") - @promo.EndDate.ToString("dd MMM")</small>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="home-info-grid">
+        <article class="home-info-card">
+            <h3>Delivery Across Tajikistan</h3>
+            <p>
+                Same-day and next-day delivery in major cities, secure packaging, and optional setup support
+                for large appliances.
+            </p>
+            <a href="/delivery">Learn delivery details</a>
+        </article>
+
+        <article class="home-info-card">
+            <h3>Installment Plans</h3>
+            <p>
+                Flexible 6/12/18 month plans for selected products with transparent terms and quick approval.
+            </p>
+            <a href="/installment">View installment options</a>
+        </article>
+
+        <article class="home-info-card">
+            <h3>Warranty & Service</h3>
+            <p>
+                Official warranty support and service coordination for home electronics and appliances.
+            </p>
+            <a href="/warranty-service">Open warranty page</a>
+        </article>
+
+        <article class="home-info-card">
+            <h3>About Company</h3>
+            <p>
+                Learn who we are, what we build, and how Volna Electro is growing as a local e-commerce brand.
+            </p>
+            <a href="/about-company">Read company story</a>
+        </article>
+    </section>
+
+    <section class="home-faq-preview">
+        <div class="home-lineup-head">
+            <div>
+                <p class="home-hero-kicker">INDEX // 03</p>
+                <h2>CUSTOMER HELP CENTER</h2>
+            </div>
+            <a class="home-lineup-meta" href="/faq">SEE ALL FAQ</a>
+        </div>
+
+        <ul class="volna-list">
+            <li><span>How fast is delivery in Dushanbe?</span><strong>Same day / next day</strong></li>
+            <li><span>Can I buy products on installment?</span><strong>Yes, eligible catalog items</strong></li>
+            <li><span>Where to check order status?</span><strong>Account -> Orders page</strong></li>
+            <li><span>Do you support returns and warranty?</span><strong>Yes, with service processing</strong></li>
+        </ul>
+    </section>
+
+    <section class="home-promos">
+        <div class="home-lineup-head">
+            <div>
+                <p class="home-hero-kicker">INDEX // 04</p>
+                <h2>BUSINESS & UPGRADE PROGRAMS</h2>
+            </div>
+        </div>
+
+        <div class="home-info-grid">
+            <article class="home-info-card">
+                <h3>Corporate Sales</h3>
+                <p>
+                    Bulk procurement for offices and hotels with dedicated account manager, invoices and staged delivery.
+                </p>
+                <a href="/corporate-sales">Open B2B page</a>
+            </article>
+            <article class="home-info-card">
+                <h3>Trade-In Program</h3>
+                <p>
+                    Upgrade your current device and get a discount on selected new models after valuation.
+                </p>
+                <a href="/trade-in">Open Trade-In page</a>
+            </article>
+            <article class="home-info-card">
+                <h3>Store Locations</h3>
+                <p>
+                    Visit our partner points in Dushanbe, Khujand and Bokhtar for pickup and product consultations.
+                </p>
+                <a href="/store-locations">Open locations</a>
+            </article>
+            <article class="home-info-card">
+                <h3>Returns Policy</h3>
+                <p>
+                    Transparent return flow for shipping issues, defects, and warranty diagnostics with support guidance.
+                </p>
+                <a href="/returns-policy">Open returns policy</a>
+            </article>
+        </div>
+    </section>
+
+    <footer class="home-footer">
+        <div>
+            <h3>VOLNA ELECTRO</h3>
+            <p>Precision electronics and household instruments engineered for the future.</p>
+            <p>Support: +992 44 600 00 00</p>
+            <p>Email: support@volna-electro.tj</p>
+        </div>
+
+        <div>
+            <h4>PRODUCTS</h4>
+            <a href="/catalog">Catalog</a>
+            <a href="/favorites">Favorites</a>
+            <a href="/cart">Cart</a>
+            <a href="/installment">Installment</a>
+            <a href="/payment-methods">Payment methods</a>
+        </div>
+
+        <div>
+            <h4>SUPPORT</h4>
+            <a href="/delivery">Delivery</a>
+            <a href="/orders">Order Tracking</a>
+            <a href="/contact">Contact</a>
+            <a href="/faq">FAQ</a>
+            <a href="/returns-policy">Returns policy</a>
+        </div>
+
+        <div>
+            <h4>CORPORATE</h4>
+            <a href="/about-company">About company</a>
+            <a href="/corporate-sales">Corporate sales</a>
+            <a href="/trade-in">Trade-In</a>
+            <a href="/store-locations">Store locations</a>
+            <a href="/warranty-service">Warranty</a>
+            <a href="/admin">Admin</a>
+            <a href="/admin/promotions">Promotions</a>
+            <a href="/admin/products">Products</a>
+        </div>
+    </footer>
+}
+
+@code {
+    private bool isLoading = true;
+    private HomePageDto home = new();
+    private string loadError = string.Empty;
+
+    private IEnumerable<ProductDto> LineupProducts =>
+        (home.PopularProducts.Count > 0 ? home.PopularProducts : home.NewProducts).Take(3);
+
+    private int ShowCount => LineupProducts.Count();
+    private int TotalCount => home.PopularProducts.Count > 0 ? home.PopularProducts.Count : home.NewProducts.Count;
+
+    private string HeroImage => home.Banners.FirstOrDefault()?.ImageUrl
+        ?? ImageOrFallback(home.PopularProducts.FirstOrDefault()?.ImageUrl ?? string.Empty);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            home = await Api.GetHomeAsync() ?? new HomePageDto();
+            if (home is null)
+            {
+                home = new HomePageDto();
+                loadError = "Failed to load home content.";
+            }
+        }
+        catch (Exception ex)
+        {
+            home = new HomePageDto();
+            loadError = $"Home data unavailable: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static string ImageOrFallback(string? imageUrl)
+    {
+        return string.IsNullOrWhiteSpace(imageUrl)
+            ? "https://images.unsplash.com/photo-1558089687-f282ffcbc0d4?auto=format&fit=crop&w=1200&q=80"
+            : imageUrl;
+    }
+
+    private static string ModelCode(int id) => $"VLN-{id:000}";
+}

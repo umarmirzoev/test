@@ -1,0 +1,72 @@
+﻿@page "/admin/orders"
+@attribute [Authorize(Roles = "Admin,SuperAdmin")]
+@inject VolnaApiClient Api
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">ADMIN // ORDER FLOW</p>
+            <h1>Manage Orders</h1>
+        </div>
+        <p class="volna-subtle">TOTAL: @orders.TotalCount</p>
+    </div>
+
+    <table class="volna-table">
+        <thead><tr><th>Order</th><th>User</th><th>Address</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var o in orders.Items)
+            {
+                <tr>
+                    <td>#@o.Id</td>
+                    <td>@o.UserName</td>
+                    <td>
+                        <div>@o.DeliveryAddress</div>
+                        @if (!string.IsNullOrWhiteSpace(o.CustomerComment))
+                        {
+                            <small class="volna-subtle">@o.CustomerComment</small>
+                        }
+                    </td>
+                    <td>@o.TotalPrice.ToString("0.##")</td>
+                    <td>
+                        <select class="form-select" @bind="statusByOrder[o.Id]">
+                            <option>Pending</option>
+                            <option>Confirmed</option>
+                            <option>Packed</option>
+                            <option>Shipped</option>
+                            <option>Delivered</option>
+                            <option>Cancelled</option>
+                        </select>
+                    </td>
+                    <td><button class="volna-btn" @onclick="() => SaveAsync(o.Id)">Save</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <p class="mt-2 volna-subtle">@message</p>
+    }
+</section>
+
+@code {
+    private PagedResult<OrderDto> orders = new();
+    private Dictionary<int, string> statusByOrder = new();
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        orders = await Api.GetAllOrdersAsync();
+        statusByOrder = orders.Items.ToDictionary(x => x.Id, x => x.Status);
+    }
+
+    private async Task SaveAsync(int orderId)
+    {
+        var status = statusByOrder.GetValueOrDefault(orderId, "Pending");
+        var result = await Api.UpdateOrderStatusAsync(orderId, status);
+        message = result?.Description.FirstOrDefault() ?? "Updated";
+        await LoadAsync();
+    }
+}

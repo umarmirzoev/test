@@ -1,0 +1,87 @@
+@page "/login"
+@inject VolnaApiClient Api
+@inject JwtAuthStateProvider AuthProvider
+@inject NavigationManager Nav
+
+<PageTitle>Login</PageTitle>
+
+<div class="card-surface auth-card">
+    <h1>Login</h1>
+    <div class="mb-2">
+        <label>Email</label>
+        <input class="form-control" @bind="login.Email" />
+    </div>
+    <div class="mb-2">
+        <label>Password</label>
+        <input type="password" class="form-control" @bind="login.Password" />
+    </div>
+    <button type="button" class="btn btn-primary" @onclick="LoginAsync">Login</button>
+
+    @if (!string.IsNullOrWhiteSpace(loginMessage))
+    {
+        <p class="mt-2">@loginMessage</p>
+    }
+
+    <hr />
+    <h4>Quick register</h4>
+    <div class="mb-2">
+        <label>Full Name</label>
+        <input class="form-control" @bind="register.FullName" />
+    </div>
+    <div class="mb-2">
+        <label>Email</label>
+        <input class="form-control" @bind="register.Email" />
+    </div>
+    <div class="mb-2">
+        <label>Password</label>
+        <input type="password" class="form-control" @bind="register.Password" />
+    </div>
+    <button type="button" class="btn btn-outline-primary" @onclick="RegisterAsync">Register</button>
+
+    @if (!string.IsNullOrWhiteSpace(registerMessage))
+    {
+        <p class="mt-2">@registerMessage</p>
+    }
+</div>
+
+@code {
+    private LoginRequest login = new();
+    private RegisterRequest register = new();
+    private string loginMessage = string.Empty;
+    private string registerMessage = string.Empty;
+
+    private async Task LoginAsync()
+    {
+        loginMessage = string.Empty;
+        try
+        {
+            var result = await Api.LoginAsync(login);
+            if (result?.StatusCode == 200 && !string.IsNullOrWhiteSpace(result.Data))
+            {
+                await AuthProvider.MarkUserAuthenticatedAsync(result.Data);
+                Nav.NavigateTo("/");
+                return;
+            }
+
+            loginMessage = result?.Description.FirstOrDefault() ?? "Login failed";
+        }
+        catch (Exception ex)
+        {
+            loginMessage = $"Login error: {ex.Message}";
+        }
+    }
+
+    private async Task RegisterAsync()
+    {
+        registerMessage = string.Empty;
+        try
+        {
+            var result = await Api.RegisterAsync(register);
+            registerMessage = result?.Description.FirstOrDefault() ?? "Register request failed";
+        }
+        catch (Exception ex)
+        {
+            registerMessage = $"Register error: {ex.Message}";
+        }
+    }
+}

@@ -1,0 +1,73 @@
+﻿@page "/admin/brands"
+@attribute [Authorize(Roles = "Admin,SuperAdmin")]
+@inject VolnaApiClient Api
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">ADMIN // BRAND REGISTER</p>
+            <h1>Brands</h1>
+        </div>
+        <p class="volna-subtle">TOTAL: @brands.TotalCount</p>
+    </div>
+
+    <div class="row g-2 volna-form">
+        <div class="col-md-4"><input placeholder="Name" @bind="name" /></div>
+        <div class="col-md-6"><input placeholder="Logo URL" @bind="logoUrl" /></div>
+        <div class="col-md-2"><button class="volna-btn w-100" @onclick="CreateAsync">Add</button></div>
+    </div>
+
+    <table class="volna-table mt-3">
+        <thead><tr><th>#</th><th>Name</th><th>Logo</th></tr></thead>
+        <tbody>
+            @foreach (var b in brands.Items)
+            {
+                <tr>
+                    <td>@b.Id</td>
+                    <td>@b.Name</td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(b.LogoUrl))
+                        {
+                            <a href="@b.LogoUrl" target="_blank">open</a>
+                        }
+                        else
+                        {
+                            <span class="volna-subtle">none</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <p class="mt-2 volna-subtle">@message</p>
+    }
+</section>
+
+@code {
+    private string name = string.Empty;
+    private string logoUrl = string.Empty;
+    private string message = string.Empty;
+    private PagedResult<BrandDto> brands = new();
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync() => brands = await Api.GetBrandsAsync();
+
+    private async Task CreateAsync()
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            message = "Brand name is required.";
+            return;
+        }
+
+        var result = await Api.CreateBrandAsync(name, logoUrl);
+        message = result?.Description.FirstOrDefault() ?? string.Empty;
+        name = string.Empty;
+        logoUrl = string.Empty;
+        await LoadAsync();
+    }
+}

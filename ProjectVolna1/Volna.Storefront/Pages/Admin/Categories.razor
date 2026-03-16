@@ -1,0 +1,57 @@
+﻿@page "/admin/categories"
+@attribute [Authorize(Roles = "Admin,SuperAdmin")]
+@inject VolnaApiClient Api
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">ADMIN // CATEGORY MATRIX</p>
+            <h1>Categories</h1>
+        </div>
+        <p class="volna-subtle">TOTAL: @categories.TotalCount</p>
+    </div>
+
+    <div class="d-flex gap-2 volna-form">
+        <input placeholder="New category" @bind="newCategory" />
+        <button class="volna-btn" @onclick="CreateAsync">Add</button>
+    </div>
+
+    <table class="volna-table mt-3">
+        <thead><tr><th>#</th><th>Name</th></tr></thead>
+        <tbody>
+            @foreach (var c in categories.Items)
+            {
+                <tr><td>@c.Id</td><td>@c.Name</td></tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <p class="mt-2 volna-subtle">@message</p>
+    }
+</section>
+
+@code {
+    private string newCategory = string.Empty;
+    private PagedResult<CategoryDto> categories = new();
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync() => categories = await Api.GetCategoriesAsync();
+
+    private async Task CreateAsync()
+    {
+        if (string.IsNullOrWhiteSpace(newCategory))
+        {
+            message = "Category name is required.";
+            return;
+        }
+
+        var result = await Api.CreateCategoryAsync(newCategory);
+        message = result?.Description.FirstOrDefault() ?? string.Empty;
+        newCategory = string.Empty;
+        await LoadAsync();
+    }
+}

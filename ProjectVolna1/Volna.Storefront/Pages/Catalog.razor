@@ -1,0 +1,204 @@
+﻿@page "/catalog"
+@inject VolnaApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>Catalog</PageTitle>
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">INDEX // 02</p>
+            <h1>CATALOG ARRAY</h1>
+        </div>
+        <p class="volna-subtle">SHOWING @products.Items.Count OF @products.TotalCount UNITS</p>
+    </div>
+
+    <div class="filters volna-form">
+        <input placeholder="Search product" @bind="filter.Search" />
+        <select @bind="filter.CategoryId">
+            <option value="0">All categories</option>
+            @foreach (var c in categories)
+            {
+                <option value="@c.Id">@c.Name</option>
+            }
+        </select>
+        <select @bind="filter.BrandId">
+            <option value="0">All brands</option>
+            @foreach (var b in brands)
+            {
+                <option value="@b.Id">@b.Name</option>
+            }
+        </select>
+        <input type="number" min="0" placeholder="Min price" @bind="filter.MinPrice" />
+        <input type="number" min="0" placeholder="Max price" @bind="filter.MaxPrice" />
+        <select @bind="inStockValue">
+            <option value="">Any stock</option>
+            <option value="true">In stock</option>
+            <option value="false">Out of stock</option>
+        </select>
+
+        <select value="@filter.SortBy" @onchange="OnSortChanged">
+            <option value="newest">Newest</option>
+            <option value="popular">Popular</option>
+            <option value="price-asc">Price low-high</option>
+            <option value="price-desc">Price high-low</option>
+        </select>
+
+        <button class="volna-btn" @onclick="ApplyAsync">Apply</button>
+        <button class="volna-btn" @onclick="ResetAsync">Reset</button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <p class="volna-subtle mt-2">@message</p>
+    }
+
+    <div class="products-grid mt-3">
+        @foreach (var p in products.Items.Select((value, index) => new { value, index }))
+        {
+            <article class="volna-card volna-fade-up" style="animation-delay:@($"{p.index * 40}ms")">
+                <a href="/product/@p.value.Id">
+                    <img src="@Img(p.value.ImageUrl)" alt="@p.value.Name" />
+                </a>
+
+                <div class="volna-card-body">
+                    <span class="volna-tag">MODEL: VLN-@p.value.Id</span>
+                    <h3 class="volna-title">@p.value.Name</h3>
+                    <div class="volna-meta">
+                        <div class="volna-price">
+                            @p.value.Price.ToString("0.##") сом
+                            @if (p.value.OldPrice.HasValue)
+                            {
+                                <span class="volna-price-old">@p.value.OldPrice.Value.ToString("0.##")</span>
+                            }
+                        </div>
+                        @if (p.value.DiscountPercent.HasValue && p.value.DiscountPercent > 0)
+                        {
+                            <span class="volna-badge">-@p.value.DiscountPercent%</span>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-2 mt-2">
+                        <button class="volna-btn" @onclick="() => AddToCartAsync(p.value.Id, false)">Add to cart</button>
+                        <button class="volna-btn" @onclick="() => AddToCartAsync(p.value.Id, true)">Buy now</button>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+        <button class="volna-btn" @onclick="PrevPage" disabled="@(filter.PageNumber <= 1)">Prev</button>
+        <button class="volna-btn" @onclick="NextPage" disabled="@(filter.PageNumber >= products.TotalPages)">Next</button>
+        <span class="volna-subtle align-self-center">Page @filter.PageNumber / @Math.Max(1, products.TotalPages)</span>
+    </div>
+</section>
+
+@code {
+    private ProductFilterRequest filter = new();
+    private PagedResult<ProductDto> products = new();
+    private List<CategoryDto> categories = new();
+    private List<BrandDto> brands = new();
+    private string? inStockValue;
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        categories = (await Api.GetCategoriesAsync()).Items;
+        brands = (await Api.GetBrandsAsync()).Items;
+        filter.PageSize = 24;
+        filter.PageNumber = 1;
+        filter.SortBy = "newest";
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        filter.InStock = inStockValue switch
+        {
+            "true" => true,
+            "false" => false,
+            _ => null
+        };
+        products = await Api.GetProductsAsync(filter);
+    }
+
+    private async Task ApplyAsync()
+    {
+        filter.PageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task ResetAsync()
+    {
+        filter = new ProductFilterRequest
+        {
+            PageSize = 24,
+            PageNumber = 1,
+            SortBy = "newest"
+        };
+        inStockValue = null;
+        await LoadAsync();
+    }
+
+    private async Task OnSortChanged(ChangeEventArgs e)
+    {
+        filter.SortBy = e.Value?.ToString() ?? "newest";
+        filter.PageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task PrevPage()
+    {
+        if (filter.PageNumber <= 1)
+            return;
+
+        filter.PageNumber--;
+        await LoadAsync();
+    }
+
+    private async Task NextPage()
+    {
+        if (filter.PageNumber >= products.TotalPages)
+            return;
+
+        filter.PageNumber++;
+        await LoadAsync();
+    }
+
+    private async Task AddToCartAsync(int productId, bool buyNow)
+    {
+        var userId = await Api.GetCurrentUserIdAsync();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        var cart = await Api.GetUserCartAsync(userId);
+        if (cart is null)
+        {
+            await Api.CreateCartAsync(userId);
+            cart = await Api.GetUserCartAsync(userId);
+        }
+
+        if (cart is null)
+        {
+            message = "Unable to create cart";
+            return;
+        }
+
+        var result = await Api.AddCartItemAsync(cart.Id, productId, 1);
+        message = result?.Description.FirstOrDefault() ?? "Added to cart";
+
+        if (buyNow)
+            Nav.NavigateTo("/checkout");
+    }
+
+    private static string Img(string? imageUrl)
+    {
+        return string.IsNullOrWhiteSpace(imageUrl)
+            ? "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
+            : imageUrl;
+    }
+}

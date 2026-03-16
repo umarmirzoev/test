@@ -1,0 +1,90 @@
+﻿@page "/addresses"
+@attribute [Authorize]
+@inject VolnaApiClient Api
+@inject NavigationManager Nav
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">ACCOUNT // ADDRESSES</p>
+            <h1>My Delivery Addresses</h1>
+        </div>
+        <p class="volna-subtle">TOTAL: @addresses.Count</p>
+    </div>
+
+    <div class="row g-2 volna-form">
+        <div class="col-md-5"><input placeholder="Street" @bind="street" /></div>
+        <div class="col-md-3"><input placeholder="Building" @bind="building" /></div>
+        <div class="col-md-2"><input placeholder="Zip" @bind="zipCode" /></div>
+        <div class="col-md-2"><button class="volna-btn w-100" @onclick="AddAsync">Add</button></div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <p class="mt-2 volna-subtle">@message</p>
+    }
+
+    <table class="volna-table mt-2">
+        <thead><tr><th>City</th><th>Street</th><th>Building</th><th>Zip</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var a in addresses)
+            {
+                <tr>
+                    <td>@a.CityName</td>
+                    <td>@a.Street</td>
+                    <td>@a.Building</td>
+                    <td>@a.ZipCode</td>
+                    <td><button class="volna-danger-btn" @onclick="() => DeleteAsync(a.Id)">Delete</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+@code {
+    private List<AddressDto> addresses = new();
+    private string street = string.Empty;
+    private string building = string.Empty;
+    private string zipCode = string.Empty;
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        var userId = await Api.GetCurrentUserIdAsync();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        addresses = (await Api.GetAddressesAsync(userId)).Items;
+    }
+
+    private async Task AddAsync()
+    {
+        var userId = await Api.GetCurrentUserIdAsync();
+        if (string.IsNullOrWhiteSpace(userId))
+            return;
+
+        if (string.IsNullOrWhiteSpace(street) || string.IsNullOrWhiteSpace(building) || string.IsNullOrWhiteSpace(zipCode))
+        {
+            message = "Please fill street, building and zip.";
+            return;
+        }
+
+        var result = await Api.CreateAddressAsync(userId, street, building, zipCode);
+        message = result?.Description.FirstOrDefault() ?? string.Empty;
+        street = string.Empty;
+        building = string.Empty;
+        zipCode = string.Empty;
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await Api.DeleteAddressAsync(id);
+        await LoadAsync();
+    }
+}

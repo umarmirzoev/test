@@ -1,0 +1,142 @@
+﻿@page "/product/{Id:int}"
+@inject VolnaApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>Product</PageTitle>
+
+@if (product is null)
+{
+    <div class="volna-shell">Loading...</div>
+}
+else
+{
+    <section class="volna-shell product-hero volna-fade-up">
+        <div class="product-visuals">
+            <div class="product-main-wrap">
+                <img class="main-image" src="@(selectedImage ?? Img(product.ImageUrl))" alt="@product.Name" />
+                <div class="product-main-grid"></div>
+            </div>
+            <div class="thumbs">
+                @foreach (var image in images)
+                {
+                    <button class="thumb-btn" @onclick="() => selectedImage = image.ImageUrl">
+                        <img src="@Img(image.ImageUrl)" alt="thumb" />
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="product-info">
+            <p class="volna-index">MODEL // VLN-@product.Id</p>
+            <h1 class="product-title">@product.Name</h1>
+            <p class="product-description">@product.Description</p>
+
+            <div class="product-pricing">
+                <strong>@product.Price.ToString("0.##") сом.</strong>
+                @if (product.OldPrice.HasValue)
+                {
+                    <span class="old-price">@product.OldPrice.Value.ToString("0.##")</span>
+                }
+                @if (product.DiscountPercent.HasValue && product.DiscountPercent > 0)
+                {
+                    <span class="volna-badge">-@product.DiscountPercent%</span>
+                }
+            </div>
+
+            <div class="product-stat-row">
+                <span class="stat-box">STOCK: @product.StockQuantity</span>
+                @if (product.IsInstallmentAvailable)
+                {
+                    <span class="stat-box">INSTALLMENT: @product.InstallmentMonths mo</span>
+                }
+            </div>
+
+            <div class="product-actions">
+                <input type="number" min="1" class="qty-input" @bind="quantity" />
+                <button class="volna-btn" @onclick="AddToCartAsync">Add to cart</button>
+                <button class="volna-btn ghost" @onclick="AddToFavoritesAsync">Favorite</button>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(message))
+            {
+                <p class="volna-subtle mt-2">@message</p>
+            }
+
+            <h4 class="spec-head">SPECIFICATIONS</h4>
+            <ul class="spec-list">
+                @foreach (var s in specs)
+                {
+                    <li><strong>@s.Key</strong><span>@s.Value</span></li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private ProductDto? product;
+    private List<ProductImageDto> images = new();
+    private List<ProductSpecDto> specs = new();
+    private string? selectedImage;
+    private int quantity = 1;
+    private string message = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        product = await Api.GetProductAsync(Id);
+        images = await Api.GetProductImagesAsync(Id);
+        specs = await Api.GetProductSpecsAsync(Id);
+        selectedImage = images.FirstOrDefault(x => x.IsMain)?.ImageUrl ?? images.FirstOrDefault()?.ImageUrl;
+    }
+
+    private async Task AddToCartAsync()
+    {
+        var userId = await Api.GetCurrentUserIdAsync();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        var cart = await Api.GetUserCartAsync(userId);
+        if (cart is null)
+        {
+            await Api.CreateCartAsync(userId);
+            cart = await Api.GetUserCartAsync(userId);
+        }
+
+        if (cart is null || product is null)
+        {
+            message = "Unable to create cart";
+            return;
+        }
+
+        var result = await Api.AddCartItemAsync(cart.Id, product.Id, quantity);
+        message = result?.Description.FirstOrDefault() ?? "Added";
+    }
+
+    private async Task AddToFavoritesAsync()
+    {
+        var userId = await Api.GetCurrentUserIdAsync();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        if (product is null)
+            return;
+
+        var result = await Api.AddWishlistAsync(userId, product.Id);
+        message = result?.Description.FirstOrDefault() ?? "Added to favorites";
+    }
+
+    private static string Img(string? imageUrl)
+    {
+        return string.IsNullOrWhiteSpace(imageUrl)
+            ? "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
+            : imageUrl;
+    }
+}

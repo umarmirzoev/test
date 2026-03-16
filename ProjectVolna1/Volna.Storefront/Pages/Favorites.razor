@@ -1,0 +1,132 @@
+﻿@page "/favorites"
+@attribute [Authorize]
+@inject VolnaApiClient Api
+@inject NavigationManager Nav
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">INDEX // 05</p>
+            <h1>FAVORITES MEMORY</h1>
+        </div>
+        <p class="volna-subtle">SAVED: @items.Count</p>
+    </div>
+
+    @if (items.Count == 0)
+    {
+        <p class="volna-subtle">No favorites yet.</p>
+    }
+    else
+    {
+        <div class="products-grid">
+            @foreach (var i in items)
+            {
+                var product = productsById.GetValueOrDefault(i.ProductId);
+                <article class="volna-card">
+                    <a href="/product/@i.ProductId">
+                        <img src="@Img(product?.ImageUrl)" alt="@i.ProductName" />
+                    </a>
+                    <div class="volna-card-body">
+                        <span class="volna-tag">MODEL: VLN-@i.ProductId</span>
+                        <h3 class="volna-title">@i.ProductName</h3>
+
+                        <div class="volna-meta">
+                            <div class="volna-price">@((product?.Price ?? 0).ToString("0.##")) сом</div>
+                            @if (product?.DiscountPercent is > 0)
+                            {
+                                <span class="volna-badge">-@product.DiscountPercent%</span>
+                            }
+                        </div>
+
+                        <div class="d-flex gap-2 mt-2">
+                            <button class="volna-btn" @onclick="() => AddToCartAsync(i)">Add to cart</button>
+                            <button class="volna-btn" @onclick="() => BuyNowAsync(i)">Buy now</button>
+                            <button class="volna-danger-btn" @onclick="() => RemoveAsync(i.Id)">Remove</button>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <p class="mt-2 volna-subtle">@message</p>
+    }
+</section>
+
+@code {
+    private List<WishlistDto> items = new();
+    private Dictionary<int, ProductDto> productsById = new();
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var userId = await Api.GetCurrentUserIdAsync();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        items = (await Api.GetWishlistAsync(userId)).Items;
+
+        productsById.Clear();
+        foreach (var id in items.Select(x => x.ProductId).Distinct())
+        {
+            var product = await Api.GetProductAsync(id);
+            if (product is not null)
+                productsById[id] = product;
+        }
+    }
+
+    private async Task AddToCartAsync(WishlistDto item)
+    {
+        var userId = await Api.GetCurrentUserIdAsync();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+
+        var cart = await Api.GetUserCartAsync(userId);
+        if (cart is null)
+        {
+            await Api.CreateCartAsync(userId);
+            cart = await Api.GetUserCartAsync(userId);
+        }
+
+        if (cart is null)
+        {
+            message = "Unable to load cart";
+            return;
+        }
+
+        var result = await Api.AddCartItemAsync(cart.Id, item.ProductId, 1);
+        message = result?.Description.FirstOrDefault() ?? "Added to cart";
+    }
+
+    private async Task RemoveAsync(int id)
+    {
+        await Api.RemoveWishlistItemAsync(id);
+        await LoadAsync();
+    }
+
+    private async Task BuyNowAsync(WishlistDto item)
+    {
+        await AddToCartAsync(item);
+        Nav.NavigateTo("/checkout");
+    }
+
+    private static string Img(string? imageUrl)
+    {
+        return string.IsNullOrWhiteSpace(imageUrl)
+            ? "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80"
+            : imageUrl;
+    }
+}

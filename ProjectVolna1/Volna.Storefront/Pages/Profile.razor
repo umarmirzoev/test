@@ -1,0 +1,80 @@
+﻿@page "/profile"
+@attribute [Authorize]
+@inject AuthenticationStateProvider AuthStateProvider
+@inject VolnaApiClient Api
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">ACCOUNT // PROFILE</p>
+            <h1>Profile</h1>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="volna-shell">
+                <h4>Customer Info</h4>
+                <ul class="volna-list mt-2">
+                    <li><span>Full Name</span><strong>@fullName</strong></li>
+                    <li><span>Email / Login</span><strong>@email</strong></li>
+                    <li><span>User ID</span><strong>@userId</strong></li>
+                    <li><span>Role</span><strong>@role</strong></li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="volna-shell">
+                <h4>Account Snapshot</h4>
+                <ul class="volna-list mt-2">
+                    <li><span>Total Orders</span><strong>@ordersCount</strong></li>
+                    <li><span>Saved Addresses</span><strong>@addressesCount</strong></li>
+                    <li><span>Favorites</span><strong>@favoritesCount</strong></li>
+                    <li><span>Loyalty Tier</span><strong>@loyaltyTier</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="volna-shell mt-3">
+        <h4>Preferences</h4>
+        <p class="mb-1">Preferred contact: @preferredContact</p>
+        <p class="mb-0 volna-subtle">Marketing emails: @marketingEmailStatus</p>
+    </div>
+</section>
+
+@code {
+    private string fullName = "-";
+    private string email = "-";
+    private string userId = "-";
+    private string role = "Customer";
+    private int ordersCount;
+    private int addressesCount;
+    private int favoritesCount;
+    private string loyaltyTier = "Base";
+    private string preferredContact = "Phone";
+    private string marketingEmailStatus = "Enabled";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = state.User;
+
+        fullName = user.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? "Customer";
+        email = user.FindFirst("email")?.Value ?? fullName;
+        userId = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "-";
+        role = user.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Customer";
+
+        if (!string.IsNullOrWhiteSpace(userId) && userId != "-")
+        {
+            var myOrders = await Api.GetMyOrdersAsync(userId);
+            var myAddresses = await Api.GetAddressesAsync(userId);
+            var myFavorites = await Api.GetWishlistAsync(userId);
+
+            ordersCount = myOrders.TotalCount;
+            addressesCount = myAddresses.TotalCount;
+            favoritesCount = myFavorites.TotalCount;
+            loyaltyTier = ordersCount >= 5 ? "Silver" : "Base";
+        }
+    }
+}

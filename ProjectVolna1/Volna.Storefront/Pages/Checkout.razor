@@ -1,0 +1,149 @@
+﻿@page "/checkout"
+@attribute [Authorize]
+@inject VolnaApiClient Api
+
+<PageTitle>Checkout</PageTitle>
+
+<section class="volna-shell volna-fade-up">
+    <div class="volna-section-head">
+        <div>
+            <p class="volna-index">CHECKOUT // ORDER CREATE</p>
+            <h1>Checkout</h1>
+        </div>
+    </div>
+
+    @if (cart is null)
+    {
+        <p class="volna-subtle">No cart found.</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <div class="volna-shell">
+                    <h4>Delivery Details</h4>
+
+                    <div class="mb-3">
+                        <label class="form-label">Select saved address</label>
+                        <select class="form-select" @bind="SelectedAddressId">
+                            <option value="0">Manual entry</option>
+                            @foreach (var a in addresses)
+                            {
+                                <option value="@a.Id">@a.Street, @a.Building (@a.ZipCode)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Delivery address</label>
+                        <input class="form-control" @bind="address" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Comment</label>
+                        <textarea class="form-control" @bind="comment"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Payment method</label>
+                        <select class="form-select" @bind="paymentMethod">
+                            <option>Cash on delivery</option>
+                            <option>Bank card</option>
+                            <option>Installment</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="volna-shell">
+                    <h4>Order Summary</h4>
+                    <table class="volna-table mt-2">
+                        <thead><tr><th>Product</th><th>Qty</th><th>Price</th></tr></thead>
+                        <tbody>
+                            @foreach (var item in cart.Items)
+                            {
+                                <tr>
+                                    <td>@item.ProductName</td>
+                                    <td>@item.Quantity</td>
+                                    <td>@(item.Price * item.Quantity)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <p class="mt-3 mb-1">Items: <strong>@cart.Items.Count</strong></p>
+                    <p class="mb-3">Total: <strong>@Total.ToString("0.##") сом</strong></p>
+
+                    <button class="volna-btn" @onclick="CheckoutAsync">Confirm order</button>
+                </div>
+
+                <div class="volna-shell mt-3">
+                    <h4>Need Help?</h4>
+                    <p class="mb-1">Support: +992 44 600 00 00</p>
+                    <p class="mb-0 volna-subtle">We confirm orders from 09:00 to 21:00 daily.</p>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <p class="mt-3 volna-subtle">@message</p>
+        }
+    }
+</section>
+
+@code {
+    private CartDto? cart;
+    private string address = string.Empty;
+    private string comment = string.Empty;
+    private string paymentMethod = "Cash on delivery";
+    private string message = string.Empty;
+    private string userId = string.Empty;
+    private List<AddressDto> addresses = new();
+    private int selectedAddressId;
+
+    private int SelectedAddressId
+    {
+        get => selectedAddressId;
+        set
+        {
+            selectedAddressId = value;
+            var a = addresses.FirstOrDefault(x => x.Id == selectedAddressId);
+            if (a != null)
+                address = $"{a.Street}, {a.Building}, {a.ZipCode}";
+        }
+    }
+
+    private decimal Total => cart?.Items.Sum(x => x.Price * x.Quantity) ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        userId = await Api.GetCurrentUserIdAsync() ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(userId))
+        {
+            cart = await Api.GetUserCartAsync(userId);
+            addresses = (await Api.GetAddressesAsync(userId)).Items;
+        }
+    }
+
+    private async Task CheckoutAsync()
+    {
+        if (cart is null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            message = "Please provide delivery address.";
+            return;
+        }
+
+        var fullComment = string.IsNullOrWhiteSpace(comment)
+            ? $"Payment: {paymentMethod}"
+            : $"{comment}. Payment: {paymentMethod}";
+
+        var result = await Api.CheckoutAsync(userId, cart.Id, null, address, fullComment);
+        message = result?.Description.FirstOrDefault() ?? "Order created";
+        cart = await Api.GetUserCartAsync(userId);
+    }
+}

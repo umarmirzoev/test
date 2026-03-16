@@ -1,0 +1,11 @@
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\bin\Debug\net9.0\Volna.Domain.deps.json
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\bin\Debug\net9.0\Volna.Domain.dll
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\bin\Debug\net9.0\Volna.Domain.pdb
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\obj\Debug\net9.0\Volna.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\obj\Debug\net9.0\Volna.Domain.AssemblyInfoInputs.cache
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\obj\Debug\net9.0\Volna.Domain.AssemblyInfo.cs
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\obj\Debug\net9.0\Volna.Domain.csproj.CoreCompileInputs.cache
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\obj\Debug\net9.0\Volna.Domain.dll
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\obj\Debug\net9.0\refint\Volna.Domain.dll
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\obj\Debug\net9.0\Volna.Domain.pdb
+C:\Users\HP\Desktop\ProjectVolna1\Volna.Domain\obj\Debug\net9.0\ref\Volna.Domain.dll
